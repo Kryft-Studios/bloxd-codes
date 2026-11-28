@@ -4,21 +4,21 @@
 
 ## Table of Contents
 
-1. [Overview](#overview)
-2. [Architecture](#architecture)
-3. [Installation and Setup](#installation-and-setup)
-4. [Creating a Quest](#creating-a-quest)
-5. [Quest Generators](#quest-generators)
-6. [Heartbeat Callbacks](#heartbeat-callbacks)
-7. [Waiter](#waiter)
-8. [Quest Lifecycle](#quest-lifecycle)
-9. [Quest Registry](#quest-registry)
-10. [Quest Backpack](#quest-backpack)
-11. [Persistence](#persistence)
-12. [API Reference](#api-reference)
-13. [Warnings and Errors](#warnings-and-errors)
-14. [Complete Example](#complete-example)
-
+1. [Overview](#1-overview)
+2. [Architecture](#2-architecture)
+3. [Installation and Setup](#3-installation-and-setup)
+4. [Creating a Quest](#4-creating-a-quest)
+5. [Quest Generators](#5-quest-generators)
+6. [Heartbeat Callbacks](#6-heartbeat-callbacks)
+7. [Waiter](#7-waiter)
+8. [Quest Lifecycle](#8-quest-lifecycle)
+9. [Quest Registry](#9-quest-registry)
+10. [Quest Backpack](#10-quest-backpack)
+11. [Persistence](#11-persistence)
+12. [API Reference](#12-api-reference)
+13. [Warnings and Errors](#13-warnings-and-errors)
+14. [Complete Example](#14-complete-example)
+15. [Cinematic Example](#15-a-cinematic-example)
 ---
 
 ## 1. Overview
@@ -842,7 +842,7 @@ tick = () => {
 | `!quests` | Inspect unlocked, selected and running quests |
 
 ---
-## A Cinematic Example
+## 15. A Cinematic Example
 ```js
 
 import { Quest, QuestRegistry, QuestBackpack } from "./quest-fmwk.js";
