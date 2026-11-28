@@ -840,7 +840,135 @@ tick = () => {
 | `!quests` | Inspect unlocked, selected and running quests |
 
 ---
+## A Cinematic Example
+```js
 
+import { Quest, QuestRegistry, QuestBackpack } from "./quest-fmwk.js";
+
+// Register the pickup callback BEFORE initializing callback dispatchers.
+if(!Quest.willCallbacks.includes("onPlayerPickedUpItem")){
+Quest.willCallbacks.push("onPlayerPickedUpItem");
+}
+
+Quest.z_assignWCCbks();
+QuestBackpack.loadWC();
+
+// The cinematic quest.
+QuestRegistry.quests.dirt_intro={
+name:"The First Block",
+description:"A strange discovery. Collect one Dirt.",
+icon:"Dirt",
+
+*begin(myId){
+const [x,y,z]=api.getPosition(myId);
+const transition={outMs:500,holdMs:250,inMs:600};
+
+// Cinematic camera sequence.
+api.setClientOption(myId,"gameCamera",{
+mode:"path",
+keyframes:[
+{timeMs:0,position:[x+9,y+7,z+9],lookAt:[x,y+1,z]},
+{timeMs:2200,position:[x+5,y+5,z-8],lookAt:[x,y+1,z]},
+{timeMs:4400,position:[x-8,y+6,z-5],lookAt:[x,y+1,z]},
+{timeMs:6500,position:[x,y+3,z+5],lookAt:[x,y+1,z]}
+],
+transition,
+letterbox:true,
+hideHud:true
+});
+
+// Wait approximately 7 seconds at 20 ticks per second.
+for(let i=0;i<140;i++)yield;
+
+// Restore normal camera.
+api.setClientOption(myId,"gameCamera",{
+mode:"default",
+transition
+});
+
+// Opening dialogue.
+api.setClientOption(myId,"dialogue",{
+speakerName:"???",
+line:"Welcome, traveler.",
+voice:"soft"
+});
+
+for(let i=0;i<45;i++)yield;
+
+api.setClientOption(myId,"dialogue",{
+speakerName:"???",
+line:"Every great journey starts somewhere.",
+voice:"regular"
+});
+
+for(let i=0;i<55;i++)yield;
+
+api.setClientOption(myId,"dialogue",{
+speakerName:"???",
+line:"Find a block of Dirt. Bring it to me.",
+voice:"lively"
+});
+
+for(let i=0;i<55;i++)yield;
+
+api.setClientOption(myId,"dialogue",null);
+
+// Keep the quest alive until it is completed or cancelled.
+while(true)yield;
+},
+
+heartbeat:{
+callback:"onPlayerPickedUpItem",
+noKillWhenDone:true,
+fn(myId,waiter,actualId,itemName,itemAmount,itemEntityId){
+if(actualId!==myId)return
+if(itemName!=="Dirt"||itemAmount<1)return;
+
+waiter.questCompletable=true;
+waiter.killed=true;
+
+api.setClientOption(myId,"dialogue",{
+speakerName:"???",
+line:"You found it! Your journey has begun.",
+voice:"lively"
+});
+
+api.playSound(myId,"success",1,1);
+}
+},
+
+end(myId){
+api.setClientOption(myId,"gameCamera",{
+mode:"default",
+blendInMs:500
+});
+api.setClientOption(myId,"dialogue",null);
+}
+};
+
+
+// Forward the pickup event into the framework.
+onPlayerPickedUpItem=(myId,itemName,itemAmount,itemEntityId)=>{
+Quest.callbacks.onPlayerPickedUpItem.fn(
+myId,
+itemName,
+itemAmount,
+itemEntityId
+);
+};
+
+onPlayerJoin =(myId)=>{ QuestBackpack.onPlayerJoin.bind(QuestBackpack)(myId);QuestBackpack.addQuest(myId,"dirt_intro");}
+onPlayerLeave = QuestBackpack.onPlayerLeave.bind(QuestBackpack)
+
+onPlayerBoughtShopItem = QuestBackpack.onPlayerBoughtShopItem.bind(QuestBackpack)
+onPlayerPressedButton = QuestBackpack.onPlayerPressedButton.bind(QuestBackpack)
+
+tick = () => {
+    Quest.tick()
+    QuestBackpack.tick()
+}
+```
+---
 ## Final Notes
 
 Quest Framework is intended to be extended.
