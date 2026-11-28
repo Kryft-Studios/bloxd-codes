@@ -449,6 +449,8 @@ heartbeat: {
 }
 ```
 
+> **Important Note:** If you add a player callback like onPlayerChat, it heartbeats on EVERY onPlayerChat, whether it is his or someone else's. The heartbeat is invoked like: `heartbeat(theQuestPlayersId, theWaiter, idOfThePlayerWhoChatted, message)`. So you must compare the questPlayerId to the chattingPlayerId's id.
+
 The player can then use the backpack's End Quest button.
 
 **Note:** `noKillWhenDone` does not automatically complete or remove a quest. The waiter remains registered until the quest is explicitly terminated.
