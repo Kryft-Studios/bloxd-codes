@@ -1,5 +1,3 @@
-// write or paste code here
-
 
 export const PROMPT_FRAMEWORK = Object.freeze(/**@type{const}*/{
 MessageType: {
@@ -329,6 +327,7 @@ queued.currentType=queued.messages[0].type
 queued.alreadyBegan = true;
 },
 })
+globalThis.PROMPT_FRAMEWORK=PROMPT_FRAMEWORK
 /**
 @typedef{import("@bloxd").CustomTextStyling}CustomTextStyling
 @typedef{import("@bloxd").TextWithDisplayOptions}TextWithDisplayOptions
