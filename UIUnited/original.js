@@ -94,11 +94,11 @@ for(const name of [
 "middleTextLower",
 "middleTextUpper",
 "middleTextTop",
-"RightInfoText",
-"crosshairText"
+"RightInfoText"
 ]){
 this[name]=new this.maintained(this,name)
 }
+this.customButtons=new this.CustomButtons(this)
 this.interceptAPI()
 }
 unknownError(callName,actualName){
@@ -116,7 +116,7 @@ interceptAPI(){
 this.oldapi={...api}
 const interceptedCOPTS=new Set([
 "middleTextLower","middleTextUpper","middleTextTop",
-"RightInfoText","crosshairText","customButtons"
+"RightInfoText","customButtons"
 ])
 const oldapi=this.oldapi
 const self=this
@@ -128,10 +128,6 @@ if(self.validateUnknown(secretMarker,copt))
 oldapi.setClientOption(myId,copt,val)
 }else oldapi.setClientOption(myId,copt,val)
 },
-queueCrosshairText(){
-self.unknownError("queueCrosshairText","crosshairText")
-return ""
-},
 queueMiddleTextLower(){
 self.unknownError("queueMiddleTextLower","middleTextLower")
 return ""
@@ -140,6 +136,55 @@ queueMiddleTextUpper(){
 self.unknownError("queueMiddleTextUpper","middleTextUpper")
 return ""
 }
+}
+}
+
+CustomButtons=class{
+constructor(parent){
+this.parent=parent
+this.players={}
+}
+onPlayerJoin(myId){
+this.players[myId]={arr:[],map:{}}
+}
+onPlayerLeave(myId){
+delete this.players[myId]
+}
+add(myId,id,info){
+const p=this.players[myId]
+if(!p)return
+const button={...info,id}
+const ind=p.map[id]
+if(ind!==undefined){
+p.arr[ind]=button
+}else{
+p.map[id]=p.arr.length
+p.arr.push(button)
+}
+this.flush(myId)
+}
+remove(myId,id){
+const p=this.players[myId]
+const ind=p?.map[id]
+if(ind===undefined)return false
+p.arr.splice(ind,1)
+delete p.map[id]
+for(let i=ind;i<p.arr.length;i++){
+p.map[p.arr[i].id]=i
+}
+this.flush(myId)
+return true
+}
+get(myId,id){
+const p=this.players[myId]
+const ind=p?.map[id]
+if(ind===undefined)return console.log(`[UIUNITED] Attempted accessing unknown button id "${id}"`)
+return p.arr[ind]
+}
+flush(myId){
+const p=this.players[myId]
+if(!p)return
+this.parent.z_set(myId,"customButtons",p.arr)
 }
 }
 }
